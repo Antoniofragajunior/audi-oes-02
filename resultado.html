@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resultado – Audições Palavra e Vida</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4a017;
+    --gold-light: #f0c842;
+    --amber: #c87722;
+    --deep: #0e0805;
+    --card: #1f140a;
+    --border: rgba(212,160,23,0.25);
+    --text: #f0e6d3;
+    --muted: #9e8a6e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lora', serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,119,34,0.18) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.6s ease;
+  }
+  .result-header {
+    text-align: center;
+    margin-bottom: 2.4rem;
+  }
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.3rem, 4vw, 1.9rem);
+    color: var(--gold-light);
+    margin: 0.5rem 0;
+  }
+  .candidate-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .rejected-card, .approved-banner, .q-block, .phase2-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .rejected-stamp, .approved-stamp {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    margin-bottom: 1.4rem;
+  }
+  .rejected-stamp { color: #e07070; border: 1px solid rgba(192,57,43,0.5); }
+  .approved-stamp { color: #6fcf97; border: 1px solid rgba(76,175,121,0.5); }
+  .verse-block {
+    margin: 1.8rem 0;
+    padding: 1.4rem 1.6rem;
+    border-left: 3px solid var(--gold);
+    background: rgba(212,160,23,0.04);
+  }
+  .verse-block p { font-style: italic; color: var(--gold-light); }
+  .verse-block cite { font-size: 0.72rem; color: var(--muted); }
+  .questionnaire { display: flex; flex-direction: column; gap: 1.5rem; }
+  .q-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+  .q-text { font-weight: 600; margin-bottom: 1rem; }
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 0.8rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Lora', serif;
+    resize: vertical;
+  }
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .radio-option:hover { background: rgba(212,160,23,0.06); }
+  .radio-option.selected { background: rgba(212,160,23,0.08); border-color: var(--gold); }
+  .btn-answer {
+    margin-top: 1rem;
+    padding: 0.6rem 1.4rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-answer:hover:not(:disabled) { background: var(--gold); color: var(--deep); }
+  .btn-answer:disabled { opacity: 0.5; cursor: default; }
+  .answer-display {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(212,160,23,0.05);
+    border: 1px solid rgba(212,160,23,0.2);
+    border-radius: 3px;
+    display: none;
+  }
+  .answer-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .phase2-card .date-info {
+    font-family: 'Cinzel', serif;
+    color: var(--amber);
+    margin: 0.5rem 0 1rem;
+  }
+  .music-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+  }
+  .music-field { flex: 1; min-width: 160px; }
+  .music-field label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+  }
+  .music-field input {
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .music-field input:focus { border-color: var(--gold); }
+  .btn-save-music {
+    padding: 0.75rem 1.6rem;
+    background: linear-gradient(135deg, var(--amber), var(--gold));
+    border: none;
+    border-radius: 3px;
+    font-family: 'Cinzel', serif;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    align-self: flex-end;
+  }
+  .btn-save-music:disabled { opacity: 0.5; cursor: not-allowed; }
+  .music-saved {
+    display: none;
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: rgba(76,175,121,0.1);
+    border: 1px solid rgba(76,175,121,0.35);
+    border-radius: 3px;
+    color: #6fcf97;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 0.5rem 1.2rem;
+    color: var(--muted);
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-logout:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
+  /* Loading overlay */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .loading-overlay .cross {
+    font-size: 2rem;
+    color: var(--gold);
+    animation: pulse 2s infinite;
+  }
+  .loading-overlay p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 8px rgba(212,160,23,0.5)); }
+    50% { filter: drop-shadow(0 0 18px rgba(212,160,23,0.9)); }
+  }
+  @media (max-width: 500px) {
+    .rejected-card, .approved-banner, .q-block, .phase2-card { padding: 1.2rem; }
+    .music-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading enquanto busca dados no Firebase -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="cross">✝</div>
+  <p>Carregando...</p>
+</div>
+
+<div class="container" id="app"></div>
+
+<!-- ==================== FIREBASE SDK (Módulos ES) ==================== -->
+<script type="module">
+  import { initializeApp }            from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+  import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+  // ===================== CONFIGURAÇÃO DO FIREBASE =====================
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDFSvqOWxL_I3IIdAZX4LvD8trdvopu2nA",
+    authDomain:        "incri-audicoes.firebaseapp.com",
+    projectId:         "incri-audicoes",
+    storageBucket:     "incri-audicoes.firebasestorage.app",
+    messagingSenderId: "174384322238",
+    appId:             "1:174384322238:web:3f1efef2de97235c6030ef",
+    measurementId:     "G-XMBXCNR310"
+  };
+  // ====================================================================
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  // ─── Dados do candidato (sessão) ────────────────────────────────────
+  const chave        = sessionStorage.getItem('candidatoChave');
+  const nomeCompleto = sessionStorage.getItem('candidatoNome');
+  const status       = sessionStorage.getItem('candidatoStatus');
+
+  if (!chave || !nomeCompleto) {
+    window.location.href = 'login.html';
+  }
+
+  // ─── Perguntas ───────────────────────────────────────────────────────
+  const QUESTIONS = [
+    { id: "q1", number: "Pergunta 01", text: "Por que você deseja fazer parte do ministério de louvor?",                                                                                                      type: "textarea" },
+    { id: "q2", number: "Pergunta 02", text: "Na sua visão, qual é o verdadeiro papel de um ministério de louvor dentro da igreja?",                                                                          type: "textarea" },
+    { id: "q3", number: "Pergunta 03", text: "Você possui disponibilidade e compromisso para participar regularmente dos ensaios (terças-feiras) e dos cultos (quartas, sábados e domingos), todos no período da noite?", type: "radio", options: ["Sim", "Não"] },
+    { id: "q5", number: "Pergunta 04", text: "Você entende que servir no ministério exige compromisso, pontualidade e preparação?",                                                                            type: "radio", options: ["Sim", "Não"] },
+    { id: "q6", number: "Pergunta 05", text: "Você está disposto(a) a abrir mão de outras atividades quando escalado(a)?",                                                                                    type: "radio", options: ["Sim", "Não"] }
+  ];
+
+  // ─── Estado local (localStorage como cache offline) ─────────────────
+  const storageKey = `audicoes_${chave}`;
+  let storedData = JSON.parse(localStorage.getItem(storageKey) || '{"answers":{},"music":null}');
+
+  function saveToLocal() { localStorage.setItem(storageKey, JSON.stringify(storedData)); }
+  function updateAnswerLocal(questionId, answer) { storedData.answers[questionId] = answer; saveToLocal(); }
+  function updateMusicLocal(name, key)           { storedData.music = { name, key };         saveToLocal(); }
+
+  // ─── Firebase: carregar dados salvos anteriormente ───────────────────
+  // Usa IDs determinísticos: respostas/{chave}_{perguntaId} e musicas/{chave}
+  // Isso garante que re-salvar sobrescreve (sem duplicatas) e que qualquer
+  // dispositivo carrega as mesmas respostas ao fazer login.
+  async function carregarDoFirebase() {
+    try {
+      // Carrega respostas
+      for (const q of QUESTIONS) {
+        const docRef = doc(db, "respostas", `${chave}_${q.id}`);
+        const snap   = await getDoc(docRef);
+        if (snap.exists()) {
+          storedData.answers[q.id] = snap.data().resposta;
+        }
+      }
+      // Carrega música escolhida
+      const musicRef  = doc(db, "musicas", chave);
+      const musicSnap = await getDoc(musicRef);
+      if (musicSnap.exists()) {
+        storedData.music = { name: musicSnap.data().musica, key: musicSnap.data().tom };
+      }
+      saveToLocal(); // sincroniza cache local
+    } catch (err) {
+      // Se offline ou sem permissão, usa o cache local silenciosamente
+      console.warn("Não foi possível carregar do Firebase, usando cache local:", err);
+    }
+  }
+
+  // ─── Firebase: salvar resposta (setDoc com ID fixo → sem duplicatas) ─
+  async function enviarRespostaFirebase(perguntaId, resposta) {
+    try {
+      await setDoc(doc(db, "respostas", `${chave}_${perguntaId}`), {
+        chave:      chave,
+        candidato:  nomeCompleto,
+        perguntaId: perguntaId,
+        resposta:   resposta,
+        timestamp:  new Date()
+      });
+      console.log(`✓ Resposta ${perguntaId} salva no Firebase`);
+    } catch (err) {
+      console.error("Erro ao salvar resposta no Firebase:", err);
+    }
+  }
+
+  // ─── Firebase: salvar música (setDoc com ID fixo → sem duplicatas) ───
+  async function enviarMusicaFirebase(musica, tom) {
+    try {
+      await setDoc(doc(db, "musicas", chave), {
+        chave:     chave,
+        candidato: nomeCompleto,
+        musica:    musica,
+        tom:       tom,
+        timestamp: new Date()
+      });
+      console.log("✓ Música salva no Firebase");
+    } catch (err) {
+      console.error("Erro ao salvar música no Firebase:", err);
+    }
+  }
+
+  // ─── Funções globais (chamadas pelos onclick no HTML dinâmico) ────────
+  window.selectRadio = function(qid, value) {
+    const group = document.getElementById(`group-${qid}`);
+    if (!group) return;
+    group.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected'));
+    const opt = document.getElementById(`opt-${qid}-${value}`);
+    if (opt) opt.classList.add('selected');
+    const radio = document.querySelector(`input[name="${qid}"][value="${value}"]`);
+    if (radio) radio.checked = true;
+  };
+
+  window.saveAnswer = async function(qid, type) {
+    let answer = '';
+    if (type === 'textarea') {
+      const ta = document.getElementById(`input-${qid}`);
+      if (!ta) return;
+      answer = ta.value.trim();
+    } else {
+      const checked = document.querySelector(`input[name="${qid}"]:checked`);
+      answer = checked ? checked.value : '';
+    }
+    if (!answer) {
+      alert('Por favor, preencha sua resposta antes de salvar.');
+      return;
+    }
+
+    // Salva localmente e no Firebase
+    updateAnswerLocal(qid, answer);
+    await enviarRespostaFirebase(qid, answer);
+
+    // Atualiza UI
+    const displayDiv = document.getElementById(`display-${qid}`);
+    const answerP    = document.getElementById(`answer-text-${qid}`);
+    if (answerP)    answerP.textContent = answer;
+    if (displayDiv) displayDiv.style.display = 'block';
+    const block = document.getElementById(`block-${qid}`);
+    if (block) block.classList.add('answered');
+    const btn = document.getElementById(`btn-${qid}`);
+    if (btn) { btn.textContent = 'Resposta Salva ✓'; btn.disabled = true; }
+    if (type === 'textarea') {
+      const ta = document.getElementById(`input-${qid}`);
+      if (ta) { ta.readOnly = true; ta.style.opacity = '0.6'; }
+    } else {
+      document.querySelectorAll(`input[name="${qid}"]`).forEach(r => r.disabled = true);
+    }
+  };
+
+  window.saveMusic = async function() {
+    const nameInput = document.getElementById('music-name');
+    const keyInput  = document.getElementById('music-key');
+    const name = nameInput ? nameInput.value.trim() : '';
+    const key  = keyInput  ? keyInput.value.trim()  : '';
+    if (!name || !key) {
+      alert('Por favor, informe o nome da música e o tom.');
+      return;
+    }
+
+    // Salva localmente e no Firebase
+    updateMusicLocal(name, key);
+    await enviarMusicaFirebase(name, key);
+
+    if (nameInput) nameInput.readOnly = true;
+    if (keyInput)  keyInput.readOnly  = true;
+    const btn = document.getElementById('saveMusicBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Confirmado ✓'; }
+    const msgDiv = document.getElementById('music-saved');
+    if (msgDiv) {
+      msgDiv.textContent = `✓ Confirmado! Música: "${name}" — Tom: ${key}. Nos vemos no dia 27 de Abril! 🙌`;
+      msgDiv.style.display = 'block';
+    }
+  };
+
+  window.logout = function() {
+    sessionStorage.removeItem('candidatoChave');
+    sessionStorage.removeItem('candidatoNome');
+    sessionStorage.removeItem('candidatoStatus');
+    window.location.href = 'login.html';
+  };
+
+  // ─── Helpers ─────────────────────────────────────────────────────────
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // ─── Renderização: candidato reprovado ───────────────────────────────
+  function renderRejected() {
+    const appDiv    = document.getElementById('app');
+    const firstName = nomeCompleto.split(' ')[0];
+    appDiv.innerHTML = `
+      <div class="result-header">
+        <div class="eyebrow">Audições 2026 · Ministério de Louvor</div>
+        <h2>Resultado da 1ª Fase</h2>
+        <div class="candidate-name">${escapeHtml(nomeCompleto)}</div>
+      </div>
+      <div class="rejected-card">
+        <span class="rejected-stamp">Não avançou para a 2ª fase</span>
+        <h3>Deus viu cada nota que saiu do seu coração.</h3>
+        <p>Querido(a) <strong>${escapeHtml(firstName)}</strong>, antes de qualquer coisa, queremos dizer: <em>obrigado</em>. Obrigado pela coragem de se apresentar, pela disponibilidade em abrir seu coração e pela disposição de servir. Isso por si só já é um ato de adoração.</p>
+        <p>Sabemos que essa notícia pode doer, e tudo bem. O próprio Davi chorou, o próprio Paulo teve fraquezas, e mesmo assim ambos foram usados de forma extraordinária. O não de um processo jamais é o não de Deus sobre o seu chamado.</p>
+        <div class="verse-block"><p>"Pois os dons e o chamado de Deus são irrevogáveis."</p><cite>— Romanos 11:29</cite></div>
+        <p>Se há uma voz, uma habilidade, um desejo que arde dentro de você para louvar — isso não veio de você. Veio d'Ele. E o que Ele coloca, Ele sustenta. Continue adorando, continue cultivando, continue no propósito. As estações de preparação sempre antecedem as estações de manifestação.</p>
+        <div class="verse-block"><p>"Não nos cansemos de fazer o bem, porque a seu tempo ceifaremos, se não desanimarmos."</p><cite>— Gálatas 6:9</cite></div>
+        <p>O ministério de louvor precisa de pessoas comprometidas, mas a adoração não tem palco obrigatório. Deus te ouve no seu quarto, na sala, na caminhada. Nunca pare de cantar para Ele.</p>
+        <div class="verse-block"><p>"Cantarei ao Senhor enquanto eu viver; cantarei louvores ao meu Deus enquanto eu tiver existência."</p><cite>— Salmos 104:33</cite></div>
+        <p>Esteja atento(a) às próximas chamadas. Continue crescendo, continue se preparando. A Igreja Palavra e Vida é sua família, e seu lugar aqui não muda. 💛</p>
+      </div>
+      <div class="footer"><button class="btn-logout" onclick="logout()">← Sair</button></div>
+    `;
+  }
+
+  // ─── Renderização: candidato aprovado ───────────────────────────────
+  function renderApproved() {
+    const appDiv    = document.getElementById('app');
+    const firstName = nomeCompleto.split(' ')[0];
+
+    let questionsHtml = '';
+    for (const q of QUESTIONS) {
+      const savedAnswer = storedData.answers[q.id] || '';
+      const isAnswered  = !!savedAnswer;
+      questionsHtml += `
+        <div class="q-block" id="block-${q.id}" ${isAnswered ? 'class="answered"' : ''}>
+          <div class="q-number">${q.number}</div>
+          <div class="q-text">${q.text}</div>
+          ${q.type === 'textarea'
+            ? `<textarea id="input-${q.id}" placeholder="Escreva sua resposta…" ${isAnswered ? 'readonly style="opacity:0.6"' : ''}>${escapeHtml(savedAnswer)}</textarea>`
+            : `<div class="radio-group" id="group-${q.id}">
+                ${q.options.map(opt => `
+                  <label class="radio-option ${savedAnswer === opt ? 'selected' : ''}" id="opt-${q.id}-${opt}" onclick="${isAnswered ? '' : `selectRadio('${q.id}','${opt}')`}">
+                    <input type="radio" name="${q.id}" value="${opt}" ${savedAnswer === opt ? 'checked' : ''} ${isAnswered ? 'disabled' : ''} /> ${opt}
+                  </label>
+                `).join('')}
+               </div>`
+          }
+          <button class="btn-answer" id="btn-${q.id}" onclick="saveAnswer('${q.id}','${q.type}')" ${isAnswered ? 'disabled' : ''}>
+            ${isAnswered ? 'Resposta Salva ✓' : 'Salvar Resposta'}
+          </button>
+          <div class="answer-display" id="display-${q.id}" style="${savedAnswer ? 'display:block' : 'display:none'}">
+            <div class="answer-label">Sua Resposta</div>
+            <p id="answer-text-${q.id}">${escapeHtml(savedAnswer)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    const music      = storedData.music;
+    const musicSaved = music && music.name && music.key;
+
+    appDiv.innerHTML = `
+      <div class="result-header">
+        <div class="eyebrow">Audições 2026 · Ministério de Louvor</div>
+        <h2>Você passou para a 2ª Fase!</h2>
+        <div class="candidate-name">${escapeHtml(nomeCompleto)}</div>
+      </div>
+      <div class="approved-banner">
+        <span class="approved-stamp">✓ Aprovado(a) — 1ª Fase</span>
+        <h3>Parabéns, ${escapeHtml(firstName)}! 🎶</h3>
+        <p>Que honra poder te dar essa notícia! Você avançou para a segunda fase das audições do <strong>Ministério de Louvor Palavra e Vida</strong>. Isso é fruto da sua dedicação, mas acima de tudo da graça de Deus sobre sua vida.</p>
+        <p>Antes de prosseguirmos, queremos conhecer melhor você. Por favor, responda com sinceridade e com o coração — não há respostas certas ou erradas, apenas as suas.</p>
+        <div class="verse-block" style="margin-top:1rem;margin-bottom:0">
+          <p>"Como eu estava junto ao Senhor meu Deus, antes de mim não houve rei assim."</p>
+          <cite>— 1 Reis 3:12 | Que Deus te dê sabedoria para cada resposta 🙏</cite>
+        </div>
+      </div>
+      <div class="questionnaire" id="questionnaire">${questionsHtml}</div>
+      <div class="phase2-card">
+        <div class="phase-tag" style="font-family:'Cinzel';color:var(--gold);">📅 Informação Importante</div>
+        <h3>2ª Fase das Audições</h3>
+        <div class="date-info">27 de Abril de 2026 · 19h00 · Igreja Palavra e Vida</div>
+        <p>A segunda fase acontecerá <strong>presencialmente na igreja</strong>. Você irá <strong>ministrar uma música</strong> acompanhado(a) de toda a banda. Esse é o momento de mostrar não apenas sua habilidade técnica, mas principalmente seu coração de adoração.</p>
+        <p>Por favor, escolha <strong>uma música</strong> para ministrar e informe abaixo o nome da música e o <strong>tom</strong> em que você pretende cantar, para que a banda possa se preparar.</p>
+        <div class="music-row">
+          <div class="music-field">
+            <label>Nome da Música</label>
+            <input type="text" id="music-name" placeholder="Ex.: Oceans – Hillsong" value="${musicSaved ? escapeHtml(music.name) : ''}" ${musicSaved ? 'readonly' : ''}>
+          </div>
+          <div class="music-field">
+            <label>Tom (Key)</label>
+            <input type="text" id="music-key" placeholder="Ex.: Lá menor" value="${musicSaved ? escapeHtml(music.key) : ''}" ${musicSaved ? 'readonly' : ''}>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn-save-music" id="saveMusicBtn" onclick="saveMusic()" ${musicSaved ? 'disabled' : ''}>
+              ${musicSaved ? 'Confirmado ✓' : 'Confirmar'}
+            </button>
+          </div>
+        </div>
+        <div class="music-saved" id="music-saved" style="${musicSaved ? 'display:block' : 'display:none'}">
+          ${musicSaved ? `✓ Confirmado! Música: "${escapeHtml(music.name)}" — Tom: ${escapeHtml(music.key)}. Nos vemos no dia 27 de Abril! 🙌` : ''}
+        </div>
+      </div>
+      <div class="footer"><button class="btn-logout" onclick="logout()">← Sair</button></div>
+    `;
+  }
+
+  // ─── Inicialização ───────────────────────────────────────────────────
+  // 1. Busca dados no Firebase (merge com cache local)
+  // 2. Renderiza a tela correta
+  // 3. Oculta loading
+  async function init() {
+    if (status === 'approved') {
+      await carregarDoFirebase();
+      renderApproved();
+    } else {
+      renderRejected();
+    }
+    document.getElementById('loadingOverlay').style.display = 'none';
+  }
+
+  init();
+</script>
+</body>
+</html>

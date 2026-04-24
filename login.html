@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – Audições Palavra e Vida</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lora', serif;
+    background: #0e0805;
+    color: #f0e6d3;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,119,34,0.18) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .login-card {
+    max-width: 440px;
+    width: 100%;
+    background: #1f140a;
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 4px;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 0 60px rgba(212,160,23,0.12);
+    position: relative;
+    z-index: 1;
+  }
+  .login-badge {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .login-badge .cross {
+    font-size: 2.2rem;
+    color: #d4a017;
+    filter: drop-shadow(0 0 8px rgba(212,160,23,0.6));
+    animation: pulse 2.5s infinite;
+  }
+  .login-badge h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    color: #f0c842;
+    margin-top: 0.5rem;
+  }
+  .login-badge p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: #9e8a6e;
+    margin-top: 0.3rem;
+  }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d4a017, transparent);
+    margin: 1.5rem 0;
+  }
+  label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9e8a6e;
+    margin-bottom: 0.5rem;
+  }
+  input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 3px;
+    color: #f0e6d3;
+    font-family: 'Lora', serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  input:focus {
+    border-color: #d4a017;
+    box-shadow: 0 0 0 3px rgba(212,160,23,0.1);
+  }
+  button {
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #c87722, #d4a017);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+  .error {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 3px;
+    color: #e07070;
+    text-align: center;
+    display: none;
+  }
+  @keyframes pulse {
+    0%,100% { filter: drop-shadow(0 0 8px rgba(212,160,23,0.5)); }
+    50% { filter: drop-shadow(0 0 18px rgba(212,160,23,0.9)); }
+  }
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="login-badge">
+    <div class="cross">✝</div>
+    <h1>Ministério de Louvor<br>Palavra e Vida</h1>
+    <p>Resultado das Audições · 2026</p>
+  </div>
+  <div class="divider"></div>
+  <label>Chave de acesso</label>
+  <input type="text" id="chave" placeholder="Ex.: Tays2026.1" autocomplete="off">
+  <button id="btnLogin">Acessar resultado</button>
+  <div class="error" id="erroLogin">Chave não encontrada. Verifique e tente novamente.</div>
+</div>
+<script>
+  const CANDIDATOS = {
+    "tays2026.1":     { nome: "Ingrid Tays",                     status: "rejected" },
+    "leia2026.1":     { nome: "Pastora Leia Tavares",            status: "approved" },
+    "maria2026.1":    { nome: "Maria José Santos da Conceição",  status: "rejected" },
+    "kaleb2026.1":    { nome: "Victor Kaleb Rodrigues de Souza", status: "rejected" },
+    "andressa2026.1": { nome: "Andressa Miguelista",             status: "rejected" },
+    "andreia2026.1":  { nome: "Andreia Damasceno",               status: "rejected" },
+    "fernanda2026.1": { nome: "Fernanda",                        status: "rejected" },
+    "rebeca2026.1":   { nome: "Rebeca Cardoso",                  status: "approved" },
+    "thabita2026.1":  { nome: "Thabita",                         status: "approved" },
+    "janaina2026.1":  { nome: "Janaina Carvalho",                status: "approved" },
+    "marcos2026.1":   { nome: "Antonio Marcos Alves Sousa",      status: "approved" },
+    "alicia2026.1":   { nome: "Alicia Lais",                     status: "rejected" },
+    "kledna2026.1":   { nome: "Kledna Costa Cardoso",            status: "approved" },
+    "raylane2026.1":  { nome: "Raylane",                         status: "approved" }
+  };
+
+  document.getElementById('btnLogin').onclick = () => {
+    const chave     = document.getElementById('chave').value.trim().toLowerCase();
+    const candidato = CANDIDATOS[chave];
+    if (!candidato) {
+      document.getElementById('erroLogin').style.display = 'block';
+      return;
+    }
+    sessionStorage.setItem('candidatoChave',  chave);
+    sessionStorage.setItem('candidatoNome',   candidato.nome);
+    sessionStorage.setItem('candidatoStatus', candidato.status);
+    window.location.href = 'resultado.html';
+  };
+
+  document.getElementById('chave').addEventListener('keypress', e => {
+    if (e.key === 'Enter') document.getElementById('btnLogin').click();
+  });
+</script>
+</body>
+</html>
